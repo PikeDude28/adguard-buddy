@@ -4,17 +4,17 @@ import { SiteFooter } from '../SiteFooter';
 describe('SiteFooter', () => {
   it('shows the current year', () => {
     render(<SiteFooter />);
-    expect(screen.getByText(`© ${new Date().getFullYear()} chrizzo84`)).toBeInTheDocument();
+    expect(screen.getByText(`© ${new Date().getFullYear()} chrizzo84 · Fork maintained by PikeDude28`)).toBeInTheDocument();
   });
 
   it('links to the profile and the repository in a new tab', () => {
     render(<SiteFooter />);
 
-    const profile = screen.getByLabelText('GitHub Profile chrizzo84');
-    const repo = screen.getByLabelText('Repository adguard-buddy');
+    const profile = screen.getByLabelText('GitHub Profile PikeDude28');
+    const repo = screen.getByLabelText('Repository PikeDude28/adguard-buddy');
 
-    expect(profile).toHaveAttribute('href', 'https://github.com/chrizzo84');
-    expect(repo).toHaveAttribute('href', 'https://github.com/chrizzo84/adguard-buddy');
+    expect(profile).toHaveAttribute('href', 'https://github.com/PikeDude28');
+    expect(repo).toHaveAttribute('href', 'https://github.com/PikeDude28/adguard-buddy');
     [profile, repo].forEach(link => {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
