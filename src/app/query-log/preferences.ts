@@ -1,6 +1,10 @@
-"use client";
-
-import type { QueryLogOptions } from "./PageControls";
+export type QueryLogOptions = {
+  refreshInterval: number;
+  perServerLimit: number;
+  concurrency: number;
+  combinedMax: number;
+  pageSize: number;
+};
 
 export type FilterStatus = "all" | "processed" | "filtered";
 
