@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, Lock, Unlock, Palette, SlidersHorizontal, FileSearch, X, Pause, Play } from "lucide-react";
-import PageControls, { type QueryLogOptions } from "./PageControls";
+import PageControls from "./PageControls";
 import {
   DEFAULT_QUERY_LOG_OPTIONS,
   readQueryLogPreferences,
   writeQueryLogPreferences,
   type FilterStatus,
+  type QueryLogOptions,
 } from "./preferences";
 import { connectionLabel, useConnections, type PublicConnection } from "../contexts/ConnectionsContext";
 import {
