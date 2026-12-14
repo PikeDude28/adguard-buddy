@@ -140,7 +140,8 @@ describe('QueryLogPage', () => {
     renderWithProviders(<QueryLogPage />);
 
     await waitFor(() => expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 5000));
-    const firstInterval = setIntervalSpy.mock.results.find(result => result.type === 'return')?.value;
+    const intervalIndex = setIntervalSpy.mock.calls.findIndex(([, delay]) => delay === 5000);
+    const firstInterval = setIntervalSpy.mock.results[intervalIndex]?.value;
 
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     await waitFor(() => expect(clearIntervalSpy).toHaveBeenCalledWith(firstInterval));
