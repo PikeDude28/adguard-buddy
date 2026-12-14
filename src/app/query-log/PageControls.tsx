@@ -1,9 +1,8 @@
 "use client";
 
 import React from 'react';
-import type { QueryLogOptions } from './preferences';
-export type { QueryLogOptions } from './preferences';
 import { Field } from '../components/ui/Field';
+import type { QueryLogOptions } from './preferences';
 
 type Props = {
   options: QueryLogOptions;
