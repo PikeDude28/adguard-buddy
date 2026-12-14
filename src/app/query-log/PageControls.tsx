@@ -3,6 +3,7 @@
 import React from 'react';
 import { Field } from '../components/ui/Field';
 import type { QueryLogOptions } from './preferences';
+export type { QueryLogOptions } from './preferences';
 
 type Props = {
   options: QueryLogOptions;
