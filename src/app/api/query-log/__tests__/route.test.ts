@@ -46,7 +46,7 @@ describe('POST /api/query-log', () => {
     expect(url.searchParams.has('response_status')).toBe(false);
   });
 
-  it('maps the Processed filter to all non-filtered reasons', async () => {
+  it('maps the Processed filter using AdGuard's legacy status semantics', async () => {
     await POST(request({ connectionId: '1.2.3.4:80', response_status: 'processed' }));
 
     const url = new URL(mockHttpRequest.mock.calls[0][0].url);
@@ -72,7 +72,7 @@ describe('POST /api/query-log', () => {
     ]);
   });
 
-  it('maps the Filtered filter to all filtering and rewrite reasons', async () => {
+  it('maps the Filtered filter using AdGuard's legacy status semantics', async () => {
     await POST(request({ connectionId: '1.2.3.4:80', response_status: 'filtered' }));
 
     const url = new URL(mockHttpRequest.mock.calls[0][0].url);
