@@ -25,20 +25,53 @@ describe('POST /api/query-log', () => {
     mockHttpRequest.mockResolvedValue(okResponse);
   });
 
-  it('applies defaults for limit, offset and status', async () => {
+  it('applies defaults and omits the reason filter for all statuses', async () => {
     await POST(request({ connectionId: '1.2.3.4:80' }));
 
-    expect(mockHttpRequest).toHaveBeenCalledWith(expect.objectContaining({
-      url: 'http://1.2.3.4:80/control/querylog?limit=100&offset=0&response_status=all',
-    }));
+    const url = new URL(mockHttpRequest.mock.calls[0][0].url);
+    expect(url.pathname).toBe('/control/querylog');
+    expect(url.searchParams.get('limit')).toBe('100');
+    expect(url.searchParams.get('offset')).toBe('0');
+    expect(url.searchParams.has('response_status')).toBe(false);
+    expect(url.searchParams.getAll('reason')).toEqual([]);
   });
 
-  it('passes through valid query parameters', async () => {
+  it('maps a legacy single status to the modern reason parameter', async () => {
     await POST(request({ connectionId: '1.2.3.4:80', limit: 25, offset: 50, response_status: 'blocked_parental' }));
 
-    expect(mockHttpRequest).toHaveBeenCalledWith(expect.objectContaining({
-      url: 'http://1.2.3.4:80/control/querylog?limit=25&offset=50&response_status=blocked_parental',
-    }));
+    const url = new URL(mockHttpRequest.mock.calls[0][0].url);
+    expect(url.searchParams.get('limit')).toBe('25');
+    expect(url.searchParams.get('offset')).toBe('50');
+    expect(url.searchParams.getAll('reason')).toEqual(['FilteredParental']);
+    expect(url.searchParams.has('response_status')).toBe(false);
+  });
+
+  it('maps the Processed filter to all non-filtered reasons', async () => {
+    await POST(request({ connectionId: '1.2.3.4:80', response_status: 'processed' }));
+
+    const url = new URL(mockHttpRequest.mock.calls[0][0].url);
+    expect(url.searchParams.getAll('reason')).toEqual([
+      'NotFilteredNotFound',
+      'NotFilteredWhiteList',
+      'NotFilteredError',
+    ]);
+  });
+
+  it('maps the Filtered filter to all filtering and rewrite reasons', async () => {
+    await POST(request({ connectionId: '1.2.3.4:80', response_status: 'filtered' }));
+
+    const url = new URL(mockHttpRequest.mock.calls[0][0].url);
+    expect(url.searchParams.getAll('reason')).toEqual([
+      'FilteredBlackList',
+      'FilteredSafeBrowsing',
+      'FilteredParental',
+      'FilteredInvalid',
+      'FilteredSafeSearch',
+      'FilteredBlockedService',
+      'Rewrite',
+      'RewriteEtcHosts',
+      'RewriteRule',
+    ]);
   });
 
   it('rejects an out-of-range limit', async () => {
