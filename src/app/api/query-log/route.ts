@@ -13,6 +13,34 @@ const RESPONSE_STATUSES = [
   'whitelisted', 'rewritten', 'safe_search', 'processed',
 ] as const;
 
+type ResponseStatus = typeof RESPONSE_STATUSES[number];
+
+const STATUS_REASONS: Record<ResponseStatus, readonly string[]> = {
+  all: [],
+  filtered: [
+    'FilteredBlackList',
+    'FilteredSafeBrowsing',
+    'FilteredParental',
+    'FilteredInvalid',
+    'FilteredSafeSearch',
+    'FilteredBlockedService',
+    'Rewrite',
+    'RewriteEtcHosts',
+    'RewriteRule',
+  ],
+  blocked: ['FilteredBlackList'],
+  blocked_safebrowsing: ['FilteredSafeBrowsing'],
+  blocked_parental: ['FilteredParental'],
+  whitelisted: ['NotFilteredWhiteList'],
+  rewritten: ['Rewrite', 'RewriteEtcHosts', 'RewriteRule'],
+  safe_search: ['FilteredSafeSearch'],
+  processed: ['NotFilteredNotFound', 'NotFilteredWhiteList', 'NotFilteredError'],
+};
+
+export function reasonsForResponseStatus(status: ResponseStatus): readonly string[] {
+  return STATUS_REASONS[status];
+}
+
 /**
  * Fetches the query log for one stored connection.
  * Body: { connectionId, limit?, offset?, response_status? }
@@ -34,8 +62,8 @@ export async function POST(req: NextRequest) {
     const params = new URLSearchParams({
       limit: String(limit),
       offset: String(offset),
-      response_status: responseStatus,
     });
+    reasonsForResponseStatus(responseStatus).forEach(reason => params.append('reason', reason));
     const fullUrl = `${base}/control/querylog?${params.toString()}`;
 
     try {
