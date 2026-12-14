@@ -15,6 +15,10 @@ const RESPONSE_STATUSES = [
 
 type ResponseStatus = typeof RESPONSE_STATUSES[number];
 
+// Preserve AdGuard Home's legacy response_status semantics while using the
+// modern reason parameter. In particular, "processed" historically excluded
+// block-list, blocked-service, and allow-list matches rather than meaning only
+// the NotFiltered* reasons.
 const STATUS_REASONS: Record<ResponseStatus, readonly string[]> = {
   all: [],
   filtered: [
