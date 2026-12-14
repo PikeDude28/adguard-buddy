@@ -1,15 +1,9 @@
 "use client";
 
 import React from 'react';
+import type { QueryLogOptions } from './preferences';
+export type { QueryLogOptions } from './preferences';
 import { Field } from '../components/ui/Field';
-
-export type QueryLogOptions = {
-  refreshInterval: number;
-  perServerLimit: number;
-  concurrency: number;
-  combinedMax: number;
-  pageSize: number;
-};
 
 type Props = {
   options: QueryLogOptions;
