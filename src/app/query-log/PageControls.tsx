@@ -2,14 +2,8 @@
 
 import React from 'react';
 import { Field } from '../components/ui/Field';
-
-export type QueryLogOptions = {
-  refreshInterval: number;
-  perServerLimit: number;
-  concurrency: number;
-  combinedMax: number;
-  pageSize: number;
-};
+import type { QueryLogOptions } from './preferences';
+export type { QueryLogOptions } from './preferences';
 
 type Props = {
   options: QueryLogOptions;

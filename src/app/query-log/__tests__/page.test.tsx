@@ -31,11 +31,15 @@ const jsonResponse = (json: unknown, ok = true, status = 200) =>
 describe('QueryLogPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.localStorage.clear();
     mockUseConnections.mockReturnValue(mockConnectionsValue());
     global.fetch = jest.fn().mockResolvedValue(jsonResponse({ data: LOGS }));
   });
 
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
 
   it('fetches by connection id without credentials', async () => {
     renderWithProviders(<QueryLogPage />);
@@ -100,6 +104,56 @@ describe('QueryLogPage', () => {
       const last = (global.fetch as jest.Mock).mock.calls.at(-1);
       expect(JSON.parse(last[1].body).response_status).toBe('filtered');
     });
+  });
+
+  it('restores the saved status filter and fetch options before querying', async () => {
+    window.localStorage.setItem('adguard-buddy:query-log-preferences:v1', JSON.stringify({
+      options: {
+        refreshInterval: 10000,
+        perServerLimit: 200,
+        concurrency: 3,
+        combinedMax: 1000,
+        pageSize: 100,
+      },
+      filter: 'filtered',
+    }));
+
+    renderWithProviders(<QueryLogPage />);
+
+    await waitFor(() => {
+      const queryCall = (global.fetch as jest.Mock).mock.calls.find(([url]) =>
+        String(url).includes('/api/query-log'));
+      expect(queryCall).toBeDefined();
+      expect(JSON.parse(queryCall[1].body)).toMatchObject({
+        response_status: 'filtered',
+        limit: 200,
+      });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    expect(screen.getByLabelText('Auto refresh')).toHaveValue('10000');
+    expect(screen.getByLabelText('Rows per server')).toHaveValue('200');
+    expect(screen.getByLabelText('Page size')).toHaveValue('100');
+  });
+
+  it('pauses and resumes automatic refresh without changing the selected interval', async () => {
+    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+    const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+
+    renderWithProviders(<QueryLogPage />);
+
+    const refreshIntervals = () => setIntervalSpy.mock.calls.filter(([, delay]) => delay === 5000);
+    await waitFor(() => expect(refreshIntervals()).toHaveLength(1));
+    const intervalIndex = setIntervalSpy.mock.calls.findIndex(([, delay]) => delay === 5000);
+    const firstInterval = setIntervalSpy.mock.results[intervalIndex]?.value;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    await waitFor(() => expect(clearIntervalSpy).toHaveBeenCalledWith(firstInterval));
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    await waitFor(() => expect(refreshIntervals()).toHaveLength(2));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
   });
 
   it('confirms before writing a rule and says it affects every server', async () => {

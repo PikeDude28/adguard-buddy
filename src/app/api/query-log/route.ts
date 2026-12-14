@@ -13,6 +13,49 @@ const RESPONSE_STATUSES = [
   'whitelisted', 'rewritten', 'safe_search', 'processed',
 ] as const;
 
+type ResponseStatus = typeof RESPONSE_STATUSES[number];
+
+// Preserve AdGuard Home's legacy response_status semantics while using the
+// modern reason parameter. In particular, "processed" historically excluded
+// block-list, blocked-service, and allow-list matches rather than meaning only
+// the NotFiltered* reasons.
+const STATUS_REASONS: Record<ResponseStatus, readonly string[]> = {
+  all: [],
+  filtered: [
+    'FilteredBlackList',
+    'FilteredSafeBrowsing',
+    'FilteredParental',
+    'FilteredInvalid',
+    'FilteredSafeSearch',
+    'FilteredBlockedService',
+    'NotFilteredWhiteList',
+    'Rewrite',
+    'RewriteEtcHosts',
+    'RewriteRule',
+  ],
+  blocked: ['FilteredBlackList', 'FilteredBlockedService'],
+  blocked_safebrowsing: ['FilteredSafeBrowsing'],
+  blocked_parental: ['FilteredParental'],
+  whitelisted: ['NotFilteredWhiteList'],
+  rewritten: ['Rewrite', 'RewriteEtcHosts', 'RewriteRule'],
+  safe_search: ['FilteredSafeSearch'],
+  processed: [
+    'NotFilteredNotFound',
+    'NotFilteredError',
+    'FilteredSafeBrowsing',
+    'FilteredParental',
+    'FilteredInvalid',
+    'FilteredSafeSearch',
+    'Rewrite',
+    'RewriteEtcHosts',
+    'RewriteRule',
+  ],
+};
+
+export function reasonsForResponseStatus(status: ResponseStatus): readonly string[] {
+  return STATUS_REASONS[status];
+}
+
 /**
  * Fetches the query log for one stored connection.
  * Body: { connectionId, limit?, offset?, response_status? }
@@ -34,8 +77,8 @@ export async function POST(req: NextRequest) {
     const params = new URLSearchParams({
       limit: String(limit),
       offset: String(offset),
-      response_status: responseStatus,
     });
+    reasonsForResponseStatus(responseStatus).forEach(reason => params.append('reason', reason));
     const fullUrl = `${base}/control/querylog?${params.toString()}`;
 
     try {
