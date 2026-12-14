@@ -13,6 +13,8 @@ WORKDIR /app
 RUN corepack enable
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+ARG VERSION=development
+ENV NEXT_PUBLIC_BUILD_NUMBER=${VERSION}
 RUN pnpm lint && pnpm type-check
 RUN pnpm build
 
@@ -40,7 +42,7 @@ ARG VCS_REF
 ARG VERSION
 LABEL org.opencontainers.image.created="${BUILD_DATE}" \
 	org.opencontainers.image.revision="${VCS_REF}" \
-	org.opencontainers.image.source="https://github.com/chrizzo84/adguard-buddy" \
+	org.opencontainers.image.source="https://github.com/PikeDude28/adguard-buddy" \
 	org.opencontainers.image.version="${VERSION}"
 
 USER node

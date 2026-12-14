@@ -15,24 +15,24 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--border)] px-4 py-4 md:px-6">
       <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-3 text-[12px] text-[var(--text-subtle)] sm:flex-row">
-        <div className="flex items-center gap-4">
-          <span>© {year} chrizzo84</span>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <span>© {year} chrizzo84 · Fork maintained by PikeDude28</span>
           <Link
-            href="https://github.com/chrizzo84"
+            href="https://github.com/PikeDude28"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--text)]"
-            aria-label="GitHub Profile chrizzo84"
+            aria-label="GitHub Profile PikeDude28"
           >
             <Github className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Profile</span>
           </Link>
           <Link
-            href="https://github.com/chrizzo84/adguard-buddy"
+            href="https://github.com/PikeDude28/adguard-buddy"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--text)]"
-            aria-label="Repository adguard-buddy"
+            aria-label="Repository PikeDude28/adguard-buddy"
           >
             <Github className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Repo</span>
