@@ -36,7 +36,10 @@ describe('QueryLogPage', () => {
     global.fetch = jest.fn().mockResolvedValue(jsonResponse({ data: LOGS }));
   });
 
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
 
   it('fetches by connection id without credentials', async () => {
     renderWithProviders(<QueryLogPage />);
@@ -139,7 +142,8 @@ describe('QueryLogPage', () => {
 
     renderWithProviders(<QueryLogPage />);
 
-    await waitFor(() => expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 5000));
+    const refreshIntervals = () => setIntervalSpy.mock.calls.filter(([, delay]) => delay === 5000);
+    await waitFor(() => expect(refreshIntervals()).toHaveLength(1));
     const intervalIndex = setIntervalSpy.mock.calls.findIndex(([, delay]) => delay === 5000);
     const firstInterval = setIntervalSpy.mock.results[intervalIndex]?.value;
 
@@ -148,7 +152,7 @@ describe('QueryLogPage', () => {
     expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
-    await waitFor(() => expect(setIntervalSpy).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(refreshIntervals()).toHaveLength(2));
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
   });
 
