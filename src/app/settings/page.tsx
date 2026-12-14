@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Plus, Pencil, Trash2, PlugZap, Star, Eye, EyeOff, Clock, Layers,
-  Play, Pause, Palette, Server, Check,
+  Play, Pause, Palette, Server, Check, Info,
 } from "lucide-react";
 import { AutoSyncConfig, SyncInterval, SyncCategory } from "@/types/auto-sync";
 import { useTheme, THEMES } from "../contexts/ThemeContext";
@@ -581,6 +581,32 @@ export default function Settings() {
               {theme === name && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
             </button>
           ))}
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader
+          title="About AdGuard Buddy"
+          description="Application version and Docker image build information."
+          icon={<Info className="h-4 w-4" />}
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="panel p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-subtle)]">
+              Application version
+            </p>
+            <p className="mt-1 font-mono text-[13px] text-[var(--text)]">
+              v{process.env.NEXT_PUBLIC_APP_VERSION || "unknown"}
+            </p>
+          </div>
+          <div className="panel p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-subtle)]">
+              Docker image build
+            </p>
+            <p className="mt-1 font-mono text-[13px] text-[var(--text)]">
+              {process.env.NEXT_PUBLIC_BUILD_NUMBER || "Development build"}
+            </p>
+          </div>
         </div>
       </Card>
 
