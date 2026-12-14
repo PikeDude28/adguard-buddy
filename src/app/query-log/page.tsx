@@ -1,8 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Search, Lock, Unlock, Palette, SlidersHorizontal, FileSearch, X } from "lucide-react";
+import { Search, Lock, Unlock, Palette, SlidersHorizontal, FileSearch, X, Pause, Play } from "lucide-react";
 import PageControls, { type QueryLogOptions } from "./PageControls";
+import {
+  DEFAULT_QUERY_LOG_OPTIONS,
+  readQueryLogPreferences,
+  writeQueryLogPreferences,
+  type FilterStatus,
+} from "./preferences";
 import { connectionLabel, useConnections, type PublicConnection } from "../contexts/ConnectionsContext";
 import {
   Alert, Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, LogConsole,
@@ -15,16 +21,6 @@ type QueryLogItem = {
   time: string;
   reason: string;
   serverId?: string;
-};
-
-type FilterStatus = 'all' | 'processed' | 'filtered';
-
-const DEFAULT_OPTIONS: QueryLogOptions = {
-  refreshInterval: 5000,
-  perServerLimit: 100,
-  concurrency: 5,
-  combinedMax: 500,
-  pageSize: 50,
 };
 
 const REASON_LABELS: Record<string, { label: string; tone: 'success' | 'danger' | 'warning' | 'info' | 'neutral' }> = {
@@ -55,10 +51,12 @@ export default function QueryLogPage() {
   const { notify } = useToast();
 
   const [logs, setLogs] = useState<QueryLogItem[]>([]);
-  const [options, setOptions] = useState<QueryLogOptions>(DEFAULT_OPTIONS);
+  const [options, setOptions] = useState<QueryLogOptions>(DEFAULT_QUERY_LOG_OPTIONS);
   const [filter, setFilter] = useState<FilterStatus>('all');
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [visibleCount, setVisibleCount] = useState(DEFAULT_OPTIONS.pageSize);
+  const [visibleCount, setVisibleCount] = useState(DEFAULT_QUERY_LOG_OPTIONS.pageSize);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -70,6 +68,33 @@ export default function QueryLogPage() {
   const [ruleModal, setRuleModal] = useState<{ title: string; running: boolean } | null>(null);
 
   const scopeKey = mode === 'combined' ? 'combined' : selected?.id ?? '';
+
+  // Load browser-local preferences before the first fetch so the default
+  // settings are never briefly applied over a user's saved choices.
+  useEffect(() => {
+    try {
+      const saved = readQueryLogPreferences(window.localStorage);
+      setOptions(saved.options);
+      setFilter(saved.filter);
+    } catch {
+      // Storage may be unavailable in a private or restricted browser context.
+    } finally {
+      setPreferencesLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return;
+    try {
+      writeQueryLogPreferences(window.localStorage, { options, filter });
+    } catch {
+      // Query Log remains usable if browser storage is unavailable.
+    }
+  }, [preferencesLoaded, options, filter]);
+
+  useEffect(() => {
+    if (options.refreshInterval === 0) setIsPaused(false);
+  }, [options.refreshInterval]);
 
   useEffect(() => {
     const stored: Record<string, string> = {};
@@ -143,18 +168,18 @@ export default function QueryLogPage() {
   }, [scopedConnections, filter, options.perServerLimit, options.concurrency, options.combinedMax, mode]);
 
   useEffect(() => {
-    if (!connectionsLoading) fetchLogs(false);
-  }, [connectionsLoading, scopeKey, filter, options.perServerLimit, fetchLogs]);
+    if (preferencesLoaded && !connectionsLoading) fetchLogs(false);
+  }, [preferencesLoaded, connectionsLoading, scopeKey, filter, options.perServerLimit, fetchLogs]);
 
   // Polling deliberately reuses the same fetch but does not toggle the spinner.
   const fetchLogsRef = useRef(fetchLogs);
   fetchLogsRef.current = fetchLogs;
 
   useEffect(() => {
-    if (options.refreshInterval === 0 || scopedConnections.length === 0) return;
+    if (!preferencesLoaded || isPaused || options.refreshInterval === 0 || scopedConnections.length === 0) return;
     const id = setInterval(() => { fetchLogsRef.current(true); }, options.refreshInterval);
     return () => clearInterval(id);
-  }, [options.refreshInterval, scopedConnections.length]);
+  }, [preferencesLoaded, isPaused, options.refreshInterval, scopedConnections.length]);
 
   const filteredLogs = useMemo(() => {
     if (!searchTerm) return logs;
@@ -286,6 +311,15 @@ export default function QueryLogPage() {
                 Updated {lastUpdated.toLocaleTimeString()}
               </span>
             )}
+            <Button
+              size="sm"
+              variant={isPaused ? 'secondary' : 'ghost'}
+              onClick={() => setIsPaused(value => !value)}
+              disabled={options.refreshInterval === 0}
+              icon={isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            >
+              {isPaused ? 'Resume' : 'Pause'}
+            </Button>
             <Button
               size="sm"
               variant={showOptions ? 'secondary' : 'ghost'}
