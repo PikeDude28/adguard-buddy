@@ -28,13 +28,18 @@ const STATUS_REASONS: Record<ResponseStatus, readonly string[]> = {
     'RewriteEtcHosts',
     'RewriteRule',
   ],
-  blocked: ['FilteredBlackList'],
+  blocked: [
+    'FilteredBlackList',
+    'FilteredSafeBrowsing',
+    'FilteredParental',
+    'FilteredBlockedService',
+  ],
   blocked_safebrowsing: ['FilteredSafeBrowsing'],
   blocked_parental: ['FilteredParental'],
   whitelisted: ['NotFilteredWhiteList'],
   rewritten: ['Rewrite', 'RewriteEtcHosts', 'RewriteRule'],
   safe_search: ['FilteredSafeSearch'],
-  processed: ['NotFilteredNotFound', 'NotFilteredWhiteList', 'NotFilteredError'],
+  processed: ['NotFilteredNotFound'],
 };
 
 export function reasonsForResponseStatus(status: ResponseStatus): readonly string[] {
