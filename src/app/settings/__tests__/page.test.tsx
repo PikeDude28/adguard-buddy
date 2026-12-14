@@ -190,6 +190,13 @@ describe('Settings', () => {
     });
   });
 
+  it('shows application version and Docker build information', () => {
+    render(<Settings />);
+
+    expect(screen.getByText('Application version')).toBeInTheDocument();
+    expect(screen.getByText('Docker image build')).toBeInTheDocument();
+  });
+
   it('applies a chosen theme to the body', () => {
     render(<Settings />);
 
