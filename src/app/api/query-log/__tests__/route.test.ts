@@ -50,10 +50,17 @@ describe('POST /api/query-log', () => {
     await POST(request({ connectionId: '1.2.3.4:80', response_status: 'processed' }));
 
     const url = new URL(mockHttpRequest.mock.calls[0][0].url);
+    expect(url.searchParams.getAll('reason')).toEqual(['NotFilteredNotFound']);
+  });
+  it('maps the legacy Blocked filter to blocked domains and services', async () => {
+    await POST(request({ connectionId: '1.2.3.4:80', response_status: 'blocked' }));
+
+    const url = new URL(mockHttpRequest.mock.calls[0][0].url);
     expect(url.searchParams.getAll('reason')).toEqual([
-      'NotFilteredNotFound',
-      'NotFilteredWhiteList',
-      'NotFilteredError',
+      'FilteredBlackList',
+      'FilteredSafeBrowsing',
+      'FilteredParental',
+      'FilteredBlockedService',
     ]);
   });
 
